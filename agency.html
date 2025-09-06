@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agency Products - Enterprise Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div style="display:flex; min-height:100vh;">
+        <aside class="sidebar">
+            <h2 id="agencyName">Agency</h2>
+            <button class="modern-btn" onclick="window.location.href='agencies.html'">Back to Agencies</button>
+        </aside>
+        <main class="main-content">
+            <h1>Products</h1>
+            <form id="productForm">
+                <div id="productList" style="display: flex; flex-wrap: wrap; gap: 2em;"></div>
+                <div style="margin-top:2em; display: flex; gap: 1em;">
+                    <button type="submit" class="main-btn">Submit Selection</button>
+                    <button type="button" class="modern-btn" onclick="window.location.href='agencies.html'">Go to Agencies</button>
+                    <button type="button" class="modern-btn" onclick="window.location.href='index.html'">Go to Home</button>
+                </div>
+            </form>
+        </main>
+    </div>
+    <div class="background-animated"></div>
+    <script>
+        // Example product data per agency
+        const agencyProducts = {
+            nadeem: [
+                { name: 'Cadbury Dairy Milk', price: 50, img: 'dairymilk.png' },
+                { name: 'Cadbury Bournville', price: 90, img: 'bournville.png' },
+                { name: 'Cadbury 5 Star', price: 20, img: '5star.png' },
+                { name: 'Nestle KitKat', price: 40, img: 'nestle.png' },
+                { name: 'Nestle Munch', price: 15, img: 'munch.png' },
+                { name: 'Nestle Milkybar', price: 25, img: 'milkybar.png' },
+                { name: 'Hindustan Unilever Soap', price: 30, img: 'hindustan.png' },
+                { name: 'Lifebuoy Soap', price: 28, img: 'lifebuoy.png' },
+                { name: 'Lux Soap', price: 32, img: 'lux.png' },
+                { name: 'Perfetti Candy', price: 10, img: 'prifetti.png' },
+                { name: 'Alpenliebe Candy', price: 5, img: 'alpenliebe.png' },
+                { name: 'Center Fresh', price: 2, img: 'centerfresh.png' }
+            ],
+            noor: [
+                { name: 'ITC Chips', price: 20, img: 'itcchips.png' },
+                { name: 'Bingo Mad Angles', price: 22, img: 'madangles.png' },
+                { name: 'Sunfeast Biscuits', price: 35, img: 'sunfeast.png' },
+                { name: 'Britannia Cake', price: 35, img: 'britanniacake.png' },
+                { name: 'Britannia Marie', price: 30, img: 'britanniamarie.png' },
+                { name: 'Britannia Good Day', price: 32, img: 'goodday.png' },
+                { name: 'Amul Butter', price: 60, img: 'amulbutter.png' },
+                { name: 'Amul Cheese', price: 75, img: 'amulcheese.png' },
+                { name: 'Amul Milk', price: 28, img: 'amulmilk.png' }
+            ],
+            slv: [
+                { name: 'Pepsi', price: 25, img: 'pepsi.png' },
+                { name: 'Mountain Dew', price: 30, img: 'mountaindew.png' },
+                { name: 'Mirinda', price: 28, img: 'mirinda.png' },
+                { name: 'Parle-G Biscuits', price: 15, img: 'parleg.png' },
+                { name: 'Parle Monaco', price: 20, img: 'monaco.png' },
+                { name: 'Parle Krackjack', price: 22, img: 'krackjack.png' },
+                { name: 'Mondelez Gems', price: 10, img: 'gems.png' },
+                { name: 'Oreo Cookies', price: 35, img: 'oreo.png' },
+                { name: 'Cadbury Perk', price: 15, img: 'perk.png' }
+            ],
+            national: [
+                { name: 'Godrej Soap', price: 28, img: 'godrejsoap.png' },
+                { name: 'Godrej Hair Dye', price: 55, img: 'hairdye.png' },
+                { name: 'Godrej Cinthol', price: 35, img: 'cinthol.png' },
+                { name: 'Dabur Honey', price: 120, img: 'daburhoney.png' },
+                { name: 'Dabur Chyawanprash', price: 180, img: 'chyawanprash.png' },
+                { name: 'Dabur Red Toothpaste', price: 45, img: 'daburred.png' },
+                { name: 'Marico Oil', price: 80, img: 'maricooil.png' },
+                { name: 'Saffola Oil', price: 140, img: 'saffola.png' },
+                { name: 'Parachute Oil', price: 85, img: 'parachute.png' }
+            ]
+        };
+        // Get agency name from URL
+        const params = new URLSearchParams(window.location.search);
+        const agency = params.get('name');
+        document.getElementById('agencyName').textContent = (agency ? agency.charAt(0).toUpperCase() + agency.slice(1) : 'Agency') + ' Enterprises';
+        // Render products
+        const products = agencyProducts[agency] || [];
+        const productList = document.getElementById('productList');
+        function renderProducts() {
+            productList.innerHTML = '';
+            products.forEach((prod, idx) => {
+                const card = document.createElement('div');
+                card.className = 'product-card gradient-hover';
+                card.innerHTML = `
+    <img src="${prod.img}" alt="${prod.name}" width="120">
+    <h3>${prod.name}</h3>
+    <p>₹${prod.price}</p>
+    <label for="qty${idx}" style="display:block;margin-top:8px;">Quantity:</label>
+    <input type="number" id="qty${idx}" name="qty${idx}" min="0" max="99" value="0" style="width:60px; font-size:1.1em;">
+`;
+                productList.appendChild(card);
+            });
+        }
+        function goToBill() {
+            window.location.href = 'bill.html';
+        }
+        renderProducts();
+
+        const productForm = document.getElementById('productForm');
+        productForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            let bill = [];
+products.forEach((prod, idx) => {
+    const qty = parseInt(document.getElementById(`qty${idx}`).value, 10);
+    if (qty > 0) {
+        bill.push({ ...prod, qty });
+    }
+});
+if (bill.length === 0) {
+    alert('Please select at least one product (quantity > 0).');
+    return;
+}
+            sessionStorage.setItem('bill', JSON.stringify(bill));
+            window.location.href = 'bill.html';
+        });
+    </script>
+</body>
+</html>

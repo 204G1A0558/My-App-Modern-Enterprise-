@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice - Enterprise Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="main-content">
+        <h1>Invoice / Bill</h1>
+        <table class="invoice-table structured-invoice" id="invoiceTable">
+            <thead>
+                <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Discount</th><th>Total</th></tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot>
+                <tr><td colspan="3" style="text-align:right; font-weight:bold;">Grand Total</td><td id="grandTotal">₹0</td></tr>
+            </tfoot>
+        </table>
+        <div style="margin-bottom:2em; display:flex; gap:1em; justify-content:center;">
+            <button class="main-btn" onclick="window.location.href='index.html'">Go to Home</button>
+            <button class="main-btn" onclick="window.location.href='agencies.html'">Go to Agencies</button>
+        </div>
+        <button class="main-btn" onclick="downloadInvoice()">Download Invoice (PDF)</button>
+    </div>
+    <div class="background-animated"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        // Load bill from sessionStorage
+        const bill = JSON.parse(sessionStorage.getItem('bill')) || [];
+        const tbody = document.querySelector('#invoiceTable tbody');
+        let grandTotal = 0;
+        let totalQty = bill.reduce((sum, item) => sum + item.qty, 0);
+bill.forEach(item => {
+    const row = document.createElement('tr');
+    let discount = 0;
+    let discountedPrice = item.price;
+    if (totalQty > 6) {
+        discount = Math.round(item.price * 0.10);
+        discountedPrice = item.price - discount;
+    }
+    const total = discountedPrice * item.qty;
+    row.innerHTML = `
+        <td style='text-align:left;'><b>${item.name}</b></td>
+        <td>₹${item.price}</td>
+        <td>${item.qty}</td>
+        <td>${discount > 0 ? '₹' + discount : '-'}</td>
+        <td>₹${total}</td>
+    `;
+    tbody.appendChild(row);
+    grandTotal += total;
+});
+        document.getElementById('grandTotal').textContent = '₹' + grandTotal;
+
+        // Download PDF invoice
+        function downloadInvoice() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(18);
+            doc.text('Enterprise Invoice', 10, 15);
+            doc.setFontSize(12);
+            let y = 30;
+            doc.text('Product', 10, y);
+            doc.text('Price', 70, y);
+            doc.text('Qty', 110, y);
+            doc.text('Total', 150, y);
+            y += 10;
+            let totalQty = bill.reduce((sum, item) => sum + item.qty, 0);
+// Draw table headers
+const xOffsets = [10, 70, 110, 130, 160];
+doc.setFont('helvetica', 'bold');
+doc.text('Product', xOffsets[0], y);
+doc.text('Price', xOffsets[1], y);
+doc.text('Qty', xOffsets[2], y);
+doc.text('Discount', xOffsets[3], y);
+doc.text('Total', xOffsets[4], y);
+doc.setFont('helvetica', 'normal');
+y += 8;
+bill.forEach(item => {
+    let discount = 0;
+    let discountedPrice = item.price;
+    if (totalQty > 6) {
+        discount = Math.round(item.price * 0.10);
+        discountedPrice = item.price - discount;
+    }
+    doc.text(item.name, xOffsets[0], y);
+    doc.text('₹' + item.price, xOffsets[1], y, { align: 'right' });
+    doc.text(String(item.qty), xOffsets[2], y, { align: 'right' });
+    doc.text(discount > 0 ? '₹' + discount : '-', xOffsets[3], y, { align: 'right' });
+    doc.text('₹' + (discountedPrice * item.qty), xOffsets[4], y, { align: 'right' });
+    y += 8;
+});
+            y += 5;
+            doc.setFontSize(14);
+            doc.text('Grand Total: ₹' + grandTotal, 10, y);
+            doc.save('invoice.pdf');
+        }
+    </script>
+</body>
+</html>
